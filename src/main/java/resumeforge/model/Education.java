@@ -42,11 +42,27 @@ public class Education extends Section {
     @Override
     public List<String> getLines() {
         List<String> lines = new ArrayList<>();
-        lines.add(degree + " in " + field);
-        lines.add(institution + "  |  " + startYear + " - " + endYear);
-        if (gpa != null && !gpa.isEmpty()) {
-            lines.add("GPA: " + gpa);
+        addLine(lines, join(" in ", degree, field));
+        addLine(lines, join("  |  ", institution, join(" - ", startYear, endYear)));
+        if (gpa != null && !gpa.trim().isEmpty()) {
+            lines.add("GPA: " + gpa.trim());
         }
         return lines;
+    }
+
+    private void addLine(List<String> lines, String line) {
+        if (!line.isEmpty()) {
+            lines.add(line);
+        }
+    }
+
+    private String join(String separator, String... values) {
+        List<String> parts = new ArrayList<>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                parts.add(value.trim());
+            }
+        }
+        return String.join(separator, parts);
     }
 }

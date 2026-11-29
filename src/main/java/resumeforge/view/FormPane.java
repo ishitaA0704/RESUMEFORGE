@@ -3,30 +3,81 @@ package resumeforge.view;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import resumeforge.model.*;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import resumeforge.builder.ResumeBuilder;
+import resumeforge.model.Education;
+import resumeforge.model.Experience;
+import resumeforge.model.PersonalInfo;
+import resumeforge.model.Project;
+import resumeforge.model.Resume;
+import resumeforge.model.Section;
+import resumeforge.model.Skill;
 
 public class FormPane {
-
     private final Resume resume;
-    private ScrollPane root;
-    private ListView<Section> sectionList;
-    private boolean isLoading = false;
+    private final ScrollPane root;
+    private final ListView<Section> sectionList = new ListView<>();
+    private boolean loading;
 
-    private TextField nameField, emailField, phoneField, addressField, summaryField;
-    private TextField eduInst, eduDegree, eduField, eduStart, eduEnd, eduGpa;
-    private TextField expCompany, expRole, expStart, expEnd, expDesc;
-    private TextField projName, projTech, projDesc, projLink;
-    private TextField skillCat, skillItems;
+    private TextField nameField;
+    private TextField emailField;
+    private TextField phoneField;
+    private TextField addressField;
+    private TextField linkedinField;
+    private TextArea summaryField;
+
+    private TextField institutionField;
+    private TextField degreeField;
+    private TextField studyField;
+    private TextField startYearField;
+    private TextField endYearField;
+    private TextField gpaField;
+
+    private TextField companyField;
+    private TextField roleField;
+    private TextField startDateField;
+    private TextField endDateField;
+    private TextArea experienceDescriptionField;
+
+    private TextField projectNameField;
+    private TextField technologiesField;
+    private TextArea projectDescriptionField;
+    private TextField projectLinkField;
+
+    private TextField categoryField;
+    private TextField skillsField;
 
     public FormPane(Resume resume) {
         this.resume = resume;
 
-        VBox content = new VBox(12);
-        content.setPadding(new Insets(15));
+        VBox content = new VBox(16);
+        content.getStyleClass().add("form-content");
+        content.setPadding(new Insets(18));
+
+        Label title = new Label("ResumeForge");
+        title.getStyleClass().add("app-title");
+        Label subtitle = new Label("Fill in your details and watch your resume take shape.");
+        subtitle.getStyleClass().add("app-subtitle");
+        subtitle.setWrapText(true);
 
         content.getChildren().addAll(
+                title,
+                subtitle,
                 buildPersonalSection(),
                 new Separator(),
                 buildAddSection(),
@@ -34,266 +85,357 @@ public class FormPane {
                 buildSectionListSection()
         );
 
-        Button sampleBtn = new Button("\u2b07 Load Sample Resume");
-        sampleBtn.setMaxWidth(Double.MAX_VALUE);
-        sampleBtn.getStyleClass().add("sample-btn");
-        sampleBtn.setOnAction(e -> loadSample());
-        content.getChildren().add(sampleBtn);
-
-        resume.addListener(r -> sectionList.getItems().setAll(r.getSections()));
+        Button sampleButton = addButton("Load Sample Resume", event -> loadSample());
+        sampleButton.getStyleClass().add("sample-button");
+        content.getChildren().add(sampleButton);
 
         root = new ScrollPane(content);
         root.setFitToWidth(true);
         root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         root.getStyleClass().add("form-scroll");
+
+        resume.addListener(updated -> refreshSections());
+        refreshSections();
     }
 
     private Node buildPersonalSection() {
-        VBox box = new VBox(7);
+        VBox box = sectionBox("Personal Information");
 
-        Label header = new Label("Personal Information");
-        header.getStyleClass().add("form-header");
+        nameField = field("Full Name *");
+        emailField = field("Email Address *");
+        phoneField = field("Phone Number");
+        addressField = field("City, Country");
+        linkedinField = field("LinkedIn or Portfolio (optional)");
+        summaryField = area("Professional Summary", 3);
 
-        nameField = new TextField();
-        nameField.setPromptText("Full Name *");
-        emailField = new TextField();
-        emailField.setPromptText("Email Address *");
-        phoneField = new TextField();
-        phoneField.setPromptText("Phone Number");
-        addressField = new TextField();
-        addressField.setPromptText("City, Country");
-        summaryField = new TextField();
-        summaryField.setPromptText("Professional Summary");
+        bindInfo(nameField, emailField, phoneField, addressField, linkedinField, summaryField);
 
-        nameField.textProperty().addListener((o, old, v) -> updateInfo());
-        emailField.textProperty().addListener((o, old, v) -> updateInfo());
-        phoneField.textProperty().addListener((o, old, v) -> updateInfo());
-        addressField.textProperty().addListener((o, old, v) -> updateInfo());
-        summaryField.textProperty().addListener((o, old, v) -> updateInfo());
-
-        box.getChildren().addAll(header, nameField, emailField, phoneField, addressField, summaryField);
+        box.getChildren().addAll(
+                nameField,
+                emailField,
+                phoneField,
+                addressField,
+                linkedinField,
+                summaryField
+        );
         return box;
+    }
+
+    private void bindInfo(TextInputControl... controls) {
+        for (TextInputControl control : controls) {
+            control.textProperty().addListener((observable, oldValue, newValue) -> updateInfo());
+        }
     }
 
     private void updateInfo() {
-        if (isLoading) return;
-        PersonalInfo info = new PersonalInfo();
-        info.setName(nameField.getText());
-        info.setEmail(emailField.getText());
-        info.setPhone(phoneField.getText());
-        info.setAddress(addressField.getText());
-        info.setSummary(summaryField.getText());
-        resume.setInfo(info);
-        resume.notifyChange();
+        if (loading) {
+            return;
+        }
+        resume.setInfo(new PersonalInfo(
+                text(nameField),
+                text(emailField),
+                text(phoneField),
+                text(addressField),
+                text(linkedinField),
+                text(summaryField)
+        ));
+        emailField.getStyleClass().remove("invalid");
+        if (!text(emailField).isEmpty() && !validEmail(text(emailField))) {
+            emailField.getStyleClass().add("invalid");
+        }
     }
 
     private Node buildAddSection() {
-        VBox box = new VBox(7);
-
-        Label header = new Label("Add Section Entry");
-        header.getStyleClass().add("form-header");
+        VBox box = sectionBox("Add Section Entry");
 
         TabPane tabs = new TabPane();
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-        tabs.getTabs().addAll(buildEduTab(), buildExpTab(), buildProjTab(), buildSkillTab());
+        tabs.getTabs().addAll(
+                buildEducationTab(),
+                buildExperienceTab(),
+                buildProjectTab(),
+                buildSkillTab()
+        );
 
-        box.getChildren().addAll(header, tabs);
+        box.getChildren().add(tabs);
         return box;
     }
 
-    private Tab buildEduTab() {
-        eduInst = field("Institution *");
-        eduDegree = field("Degree (e.g. B.Sc.) *");
-        eduField = field("Field of Study");
-        eduStart = field("Start Year");
-        eduEnd = field("End Year");
-        eduGpa = field("GPA (optional)");
+    private Tab buildEducationTab() {
+        institutionField = field("Institution *");
+        degreeField = field("Degree (for example, B.Sc.) *");
+        studyField = field("Field of Study");
+        startYearField = field("Start Year");
+        endYearField = field("End Year");
+        gpaField = field("GPA (optional)");
 
-        Button btn = new Button("+ Add Education");
-        btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setOnAction(e -> addEducation());
-
-        VBox box = new VBox(6, eduInst, eduDegree, eduField, eduStart, eduEnd, eduGpa, btn);
-        box.setPadding(new Insets(10));
+        Button button = addButton("Add Education", event -> addEducation());
+        VBox box = entryBox(institutionField, degreeField, studyField, startYearField, endYearField, gpaField, button);
         return new Tab("Education", box);
     }
 
-    private Tab buildExpTab() {
-        expCompany = field("Company *");
-        expRole = field("Role / Title *");
-        expStart = field("Start Date");
-        expEnd = field("End Date");
-        expDesc = field("Description");
+    private Tab buildExperienceTab() {
+        companyField = field("Company *");
+        roleField = field("Role or Title *");
+        startDateField = field("Start Date");
+        endDateField = field("End Date");
+        experienceDescriptionField = area("Description", 3);
 
-        Button btn = new Button("+ Add Experience");
-        btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setOnAction(e -> addExperience());
-
-        VBox box = new VBox(6, expCompany, expRole, expStart, expEnd, expDesc, btn);
-        box.setPadding(new Insets(10));
+        Button button = addButton("Add Experience", event -> addExperience());
+        VBox box = entryBox(companyField, roleField, startDateField, endDateField, experienceDescriptionField, button);
         return new Tab("Experience", box);
     }
 
-    private Tab buildProjTab() {
-        projName = field("Project Name *");
-        projTech = field("Technologies Used");
-        projDesc = field("Description");
-        projLink = field("Link (optional)");
+    private Tab buildProjectTab() {
+        projectNameField = field("Project Name *");
+        technologiesField = field("Technologies Used");
+        projectDescriptionField = area("Description", 3);
+        projectLinkField = field("Project Link (optional)");
 
-        Button btn = new Button("+ Add Project");
-        btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setOnAction(e -> addProject());
-
-        VBox box = new VBox(6, projName, projTech, projDesc, projLink, btn);
-        box.setPadding(new Insets(10));
+        Button button = addButton("Add Project", event -> addProject());
+        VBox box = entryBox(projectNameField, technologiesField, projectDescriptionField, projectLinkField, button);
         return new Tab("Projects", box);
     }
 
     private Tab buildSkillTab() {
-        skillCat = field("Category (e.g. Languages) *");
-        skillItems = field("Skills (comma-separated) *");
+        categoryField = field("Category (for example, Languages) *");
+        skillsField = field("Skills (comma-separated) *");
 
-        Button btn = new Button("+ Add Skill Group");
-        btn.setMaxWidth(Double.MAX_VALUE);
-        btn.setOnAction(e -> addSkill());
-
-        VBox box = new VBox(6, skillCat, skillItems, btn);
-        box.setPadding(new Insets(10));
+        Button button = addButton("Add Skill Group", event -> addSkill());
+        VBox box = entryBox(categoryField, skillsField, button);
         return new Tab("Skills", box);
     }
 
     private Node buildSectionListSection() {
-        VBox box = new VBox(8);
+        VBox box = sectionBox("Resume Sections");
+        Label hint = new Label("Select an entry to move or delete it.");
+        hint.getStyleClass().add("field-hint");
 
-        Label header = new Label("Resume Sections  (select to reorder or delete)");
-        header.getStyleClass().add("form-header");
-
-        sectionList = new ListView<>();
-        sectionList.setPrefHeight(165);
-        sectionList.setCellFactory(lv -> new ListCell<Section>() {
+        sectionList.setPrefHeight(180);
+        sectionList.setCellFactory(list -> new ListCell<>() {
             @Override
-            protected void updateItem(Section s, boolean empty) {
-                super.updateItem(s, empty);
-                if (empty || s == null) {
+            protected void updateItem(Section section, boolean empty) {
+                super.updateItem(section, empty);
+                if (empty || section == null) {
                     setText(null);
-                } else {
-                    setText("[" + s.getTitle() + "]  " + s.getLines().get(0));
+                    return;
                 }
+                String firstLine = section.getLines().isEmpty() ? "" : section.getLines().get(0);
+                setText(firstLine.isEmpty() ? section.getTitle() : section.getTitle() + " - " + firstLine);
             }
         });
 
-        Button upBtn = new Button("\u25b2  Up");
-        Button downBtn = new Button("\u25bc  Down");
-        Button delBtn = new Button("Delete");
+        Button upButton = new Button("Up");
+        Button downButton = new Button("Down");
+        Button deleteButton = new Button("Delete");
+        upButton.getStyleClass().add("secondary-button");
+        downButton.getStyleClass().add("secondary-button");
+        deleteButton.getStyleClass().add("danger-button");
 
-        upBtn.setOnAction(e -> {
-            int idx = sectionList.getSelectionModel().getSelectedIndex();
-            if (idx > 0) {
-                resume.moveSection(idx, idx - 1);
-                sectionList.getSelectionModel().select(idx - 1);
+        upButton.setOnAction(event -> moveSelectedSection(-1));
+        downButton.setOnAction(event -> moveSelectedSection(1));
+        deleteButton.setOnAction(event -> {
+            Section selected = sectionList.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                resume.removeSection(selected);
             }
         });
 
-        downBtn.setOnAction(e -> {
-            int idx = sectionList.getSelectionModel().getSelectedIndex();
-            if (idx >= 0 && idx < resume.getSections().size() - 1) {
-                resume.moveSection(idx, idx + 1);
-                sectionList.getSelectionModel().select(idx + 1);
-            }
-        });
-
-        delBtn.setOnAction(e -> {
-            Section s = sectionList.getSelectionModel().getSelectedItem();
-            if (s != null) resume.removeSection(s);
-        });
-
-        HBox controls = new HBox(8, upBtn, downBtn, delBtn);
-        box.getChildren().addAll(header, sectionList, controls);
+        HBox controls = new HBox(8, upButton, downButton, deleteButton);
+        box.getChildren().addAll(hint, sectionList, controls);
         return box;
     }
 
+    private void moveSelectedSection(int offset) {
+        int index = sectionList.getSelectionModel().getSelectedIndex();
+        int target = index + offset;
+        if (index >= 0 && target >= 0 && target < resume.getSections().size()) {
+            Section selected = sectionList.getSelectionModel().getSelectedItem();
+            resume.moveSection(index, target);
+            sectionList.getSelectionModel().select(selected);
+        }
+    }
+
+    private void refreshSections() {
+        Section selected = sectionList.getSelectionModel().getSelectedItem();
+        sectionList.getItems().setAll(resume.getSections());
+        if (selected != null) {
+            sectionList.getSelectionModel().select(selected);
+        }
+    }
+
     private void addEducation() {
-        if (blank(eduInst.getText()) || blank(eduDegree.getText())) {
+        if (text(institutionField).isEmpty() || text(degreeField).isEmpty()) {
             alert("Institution and Degree are required.");
             return;
         }
         resume.addSection(new Education(
-                eduInst.getText(), eduDegree.getText(), eduField.getText(),
-                eduStart.getText(), eduEnd.getText(), eduGpa.getText()));
-        clear(eduInst, eduDegree, eduField, eduStart, eduEnd, eduGpa);
+                text(institutionField),
+                text(degreeField),
+                text(studyField),
+                text(startYearField),
+                text(endYearField),
+                text(gpaField)
+        ));
+        clear(institutionField, degreeField, studyField, startYearField, endYearField, gpaField);
     }
 
     private void addExperience() {
-        if (blank(expCompany.getText()) || blank(expRole.getText())) {
+        if (text(companyField).isEmpty() || text(roleField).isEmpty()) {
             alert("Company and Role are required.");
             return;
         }
         resume.addSection(new Experience(
-                expCompany.getText(), expRole.getText(),
-                expStart.getText(), expEnd.getText(), expDesc.getText()));
-        clear(expCompany, expRole, expStart, expEnd, expDesc);
+                text(companyField),
+                text(roleField),
+                text(startDateField),
+                text(endDateField),
+                text(experienceDescriptionField)
+        ));
+        clear(companyField, roleField, startDateField, endDateField, experienceDescriptionField);
     }
 
     private void addProject() {
-        if (blank(projName.getText())) {
+        if (text(projectNameField).isEmpty()) {
             alert("Project Name is required.");
             return;
         }
         resume.addSection(new Project(
-                projName.getText(), projTech.getText(),
-                projDesc.getText(), projLink.getText()));
-        clear(projName, projTech, projDesc, projLink);
+                text(projectNameField),
+                text(technologiesField),
+                text(projectDescriptionField),
+                text(projectLinkField)
+        ));
+        clear(projectNameField, technologiesField, projectDescriptionField, projectLinkField);
     }
 
     private void addSkill() {
-        if (blank(skillCat.getText()) || blank(skillItems.getText())) {
-            alert("Category and skills are required.");
+        if (text(categoryField).isEmpty() || text(skillsField).isEmpty()) {
+            alert("Category and Skills are required.");
             return;
         }
-        resume.addSection(new Skill(skillCat.getText(), skillItems.getText()));
-        clear(skillCat, skillItems);
+        resume.addSection(new Skill(text(categoryField), text(skillsField)));
+        clear(categoryField, skillsField);
     }
 
     private void loadSample() {
-        isLoading = true;
-        nameField.setText("Alice Johnson");
-        emailField.setText("alice@example.com");
-        phoneField.setText("+1-555-0100");
-        addressField.setText("New York, NY");
-        summaryField.setText("Passionate software engineer with 3+ years of experience building scalable Java applications.");
-        isLoading = false;
-        updateInfo();
+        Resume sample = new ResumeBuilder()
+                .setInfo(new PersonalInfo(
+                        "Alice Johnson",
+                        "alice.johnson@example.com",
+                        "+1 (555) 010-2048",
+                        "New York, NY",
+                        "linkedin.com/in/alicejohnson",
+                        "Software engineer with 4+ years of experience building reliable Java applications and thoughtful user experiences."
+                ))
+                .addSection(new Education(
+                        "State University", "Bachelor of Science", "Computer Science",
+                        "2018", "2022", "3.8"
+                ))
+                .addSection(new Experience(
+                        "Tech Corp", "Software Engineer", "Jun 2022", "Present",
+                        "Built Java microservices serving more than one million requests per day.\nImproved application performance by 35% through profiling and query optimization."
+                ))
+                .addSection(new Experience(
+                        "Bright Labs", "Java Developer Intern", "Jun 2021", "Dec 2021",
+                        "Added validated workflows to a customer portal and automated regression tests."
+                ))
+                .addSection(new Project(
+                        "ResumeForge", "Java, JavaFX",
+                        "A desktop resume builder with live preview, templates, PNG export, and PDF printing.",
+                        "github.com/alice/resumeforge"
+                ))
+                .addSection(new Project(
+                        "Analytics Dashboard", "Java, SQL, JavaFX",
+                        "Designed an operational dashboard with interactive charts and scheduled reports.",
+                        "github.com/alice/analytics-dashboard"
+                ))
+                .addSection(new Skill("Languages", "Java, SQL, JavaScript, Python"))
+                .addSection(new Skill("Tools", "JavaFX, Git, Maven, Docker, JUnit"))
+                .build();
 
-        resume.getSections().clear();
-        resume.addSection(new Education("State University", "Bachelor of Science",
-                "Computer Science", "2018", "2022", "3.8"));
-        resume.addSection(new Experience("Tech Corp", "Software Engineer",
-                "June 2022", "Present", "Built microservices handling 1 M+ requests per day."));
-        resume.addSection(new Project("ResumeForge", "JavaFX, Maven",
-                "A desktop resume builder with live preview and PDF export.", "github.com/alice/resumeforge"));
-        resume.addSection(new Skill("Languages", "Java, Python, JavaScript, SQL"));
-        resume.addSection(new Skill("Tools", "Git, Docker, Maven, IntelliJ IDEA"));
+        loading = true;
+        nameField.setText(sample.getInfo().getName());
+        emailField.setText(sample.getInfo().getEmail());
+        phoneField.setText(sample.getInfo().getPhone());
+        addressField.setText(sample.getInfo().getAddress());
+        linkedinField.setText(sample.getInfo().getLinkedin());
+        summaryField.setText(sample.getInfo().getSummary());
+        loading = false;
+        emailField.getStyleClass().remove("invalid");
+
+        resume.setInfo(sample.getInfo());
+        resume.setSections(sample.getSections());
+    }
+
+    private VBox sectionBox(String title) {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("form-section");
+        Label label = new Label(title);
+        label.getStyleClass().add("form-header");
+        box.getChildren().add(label);
+        return box;
+    }
+
+    private VBox entryBox(Node... nodes) {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("entry-form");
+        box.setPadding(new Insets(12));
+        box.getChildren().addAll(nodes);
+        return box;
+    }
+
+    private Button addButton(String text, EventHandler<ActionEvent> handler) {
+        Button button = new Button(text);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setOnAction(handler);
+        return button;
     }
 
     private TextField field(String prompt) {
-        TextField tf = new TextField();
-        tf.setPromptText(prompt);
-        return tf;
+        TextField field = new TextField();
+        field.setPromptText(prompt);
+        return field;
     }
 
-    private boolean blank(String s) {
-        return s == null || s.trim().isEmpty();
+    private TextArea area(String prompt, int rows) {
+        TextArea area = new TextArea();
+        area.setPromptText(prompt);
+        area.setPrefRowCount(rows);
+        area.setWrapText(true);
+        return area;
     }
 
-    private void alert(String msg) {
-        Alert a = new Alert(Alert.AlertType.WARNING);
-        a.setHeaderText(null);
-        a.setContentText(msg);
-        a.showAndWait();
+    private String text(TextInputControl control) {
+        return control.getText() == null ? "" : control.getText().trim();
     }
 
-    private void clear(TextField... fields) {
-        for (TextField f : fields) f.clear();
+    private boolean validEmail(String email) {
+        if (email.isEmpty()) {
+            return false;
+        }
+        for (char character : email.toCharArray()) {
+            if (Character.isWhitespace(character)) {
+                return false;
+            }
+        }
+        int at = email.indexOf('@');
+        int dot = email.indexOf('.', at + 1);
+        return at > 0 && at == email.lastIndexOf('@') && dot > at + 1 && dot < email.length() - 1;
+    }
+
+    private void clear(TextInputControl... controls) {
+        for (TextInputControl control : controls) {
+            control.clear();
+        }
+    }
+
+    private void alert(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Check your entry");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     public Parent getRoot() {

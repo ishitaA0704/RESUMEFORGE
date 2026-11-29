@@ -37,11 +37,25 @@ public class Experience extends Section {
     @Override
     public List<String> getLines() {
         List<String> lines = new ArrayList<>();
-        lines.add(role + " at " + company);
-        lines.add(startDate + " - " + endDate);
-        if (description != null && !description.isEmpty()) {
-            lines.add(description);
-        }
+        addLine(lines, join(" at ", role, company));
+        addLine(lines, join(" - ", startDate, endDate));
+        addLine(lines, description);
         return lines;
+    }
+
+    private void addLine(List<String> lines, String line) {
+        if (line != null && !line.trim().isEmpty()) {
+            lines.add(line.trim());
+        }
+    }
+
+    private String join(String separator, String... values) {
+        List<String> parts = new ArrayList<>();
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                parts.add(value.trim());
+            }
+        }
+        return String.join(separator, parts);
     }
 }

@@ -32,16 +32,19 @@ public class Project extends Section {
     @Override
     public List<String> getLines() {
         List<String> lines = new ArrayList<>();
-        lines.add(projectName);
-        if (technologies != null && !technologies.isEmpty()) {
-            lines.add("Tech: " + technologies);
+        addLine(lines, projectName);
+        if (technologies != null && !technologies.trim().isEmpty()) {
+            lines.add("Tech: " + technologies.trim());
         }
-        if (description != null && !description.isEmpty()) {
-            lines.add(description);
-        }
-        if (link != null && !link.isEmpty()) {
-            lines.add(link);
-        }
+        addLine(lines, description);
+        addLine(lines, link);
         return lines;
     }
+
+    private void addLine(List<String> lines, String line) {
+        if (line != null && !line.trim().isEmpty()) {
+            lines.add(line.trim());
+        }
+    }
+
 }

@@ -10,16 +10,12 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         MainView mainView = new MainView(stage);
-        Scene scene = new Scene(mainView.getRoot(), 1200, 760);
+        Scene scene = new Scene(mainView.getRoot(), 1240, 800);
+        scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
-        String css = getClass().getResource("/style.css") != null
-                ? getClass().getResource("/style.css").toExternalForm()
-                : null;
-        if (css != null) scene.getStylesheets().add(css);
-
-        stage.setTitle("ResumeForge  —  Resume Builder");
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
+        stage.setTitle("ResumeForge");
+        stage.setMinWidth(960);
+        stage.setMinHeight(640);
         stage.setScene(scene);
         stage.show();
     }
