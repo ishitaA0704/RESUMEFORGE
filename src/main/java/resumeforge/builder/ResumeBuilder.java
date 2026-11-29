@@ -1,6 +1,8 @@
 package resumeforge.builder;
 
-import resumeforge.model.*;
+import resumeforge.model.PersonalInfo;
+import resumeforge.model.Resume;
+import resumeforge.model.Section;
 
 public class ResumeBuilder {
     private Resume resume = new Resume();
@@ -10,23 +12,8 @@ public class ResumeBuilder {
         return this;
     }
 
-    public ResumeBuilder addEducation(Education education) {
-        resume.getSections().add(education);
-        return this;
-    }
-
-    public ResumeBuilder addExperience(Experience experience) {
-        resume.getSections().add(experience);
-        return this;
-    }
-
-    public ResumeBuilder addProject(Project project) {
-        resume.getSections().add(project);
-        return this;
-    }
-
-    public ResumeBuilder addSkill(Skill skill) {
-        resume.getSections().add(skill);
+    public ResumeBuilder addSection(Section section) {
+        resume.getSections().add(section);
         return this;
     }
 
