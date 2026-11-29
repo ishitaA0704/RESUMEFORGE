@@ -59,11 +59,11 @@ public class PreviewPane implements ResumeListener {
             ResumeExporter.exportPng(currentRenderedNode, stage);
         });
 
-        Button printBtn = new Button("Print / PDF");
+        Button printBtn = new Button("Print / Save PNG");
         printBtn.getStyleClass().add("print-btn");
         printBtn.setOnAction(e -> {
             if (!validateResume()) return;
-            ResumeExporter.print(currentTemplate.render(resume), stage);
+            ResumeExporter.print(currentRenderedNode, stage);
         });
 
         Label tLabel = new Label("Template:");

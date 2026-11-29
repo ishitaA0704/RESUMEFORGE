@@ -42,7 +42,7 @@
                     <mainClass>resumeforge.App</mainClass>
                     <options>
                         <option>--add-modules</option>
-                        <option>javafx.controls,javafx.fxml,javafx.swing,javafx.print</option>
+                        <option>javafx.controls,javafx.fxml,javafx.swing</option>
                     </options>
                 </configuration>
             </plugin>
