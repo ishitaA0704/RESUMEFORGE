@@ -5,7 +5,7 @@ import resumeforge.model.Resume;
 import resumeforge.model.Section;
 
 public class ResumeBuilder {
-    private Resume resume = new Resume();
+    private final Resume resume = new Resume();
 
     public ResumeBuilder setInfo(PersonalInfo info) {
         resume.setInfo(info);
@@ -13,7 +13,7 @@ public class ResumeBuilder {
     }
 
     public ResumeBuilder addSection(Section section) {
-        resume.getSections().add(section);
+        resume.addSection(section);
         return this;
     }
 

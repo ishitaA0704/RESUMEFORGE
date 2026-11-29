@@ -1,13 +1,15 @@
 package resumeforge.template;
 
-import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
 import resumeforge.model.PersonalInfo;
 import resumeforge.model.Resume;
 import resumeforge.model.Section;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public class ClassicTemplate implements ResumeTemplate {
 
@@ -18,86 +20,68 @@ public class ClassicTemplate implements ResumeTemplate {
 
     @Override
     public Node render(Resume resume) {
-        VBox sheet = new VBox(8);
+        VBox sheet = new VBox(7);
+        sheet.getStyleClass().addAll("resume-sheet", "classic-sheet");
+        sheet.setMinWidth(640);
         sheet.setPrefWidth(640);
         sheet.setMaxWidth(640);
-        sheet.setPadding(new Insets(50, 55, 50, 55));
-        sheet.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0, 0, 3);"
-        );
 
         PersonalInfo info = resume.getInfo();
         if (info != null) {
-            String name = info.getName() != null ? info.getName() : "";
-            Label nameLabel = new Label(name);
-            nameLabel.setStyle(
-                "-fx-font-size: 26px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-text-fill: #111111;"
-            );
-            nameLabel.setWrapText(true);
-            sheet.getChildren().add(nameLabel);
+            VBox header = new VBox(8);
+            header.getStyleClass().add("classic-header");
 
-            StringBuilder contact = new StringBuilder();
-            if (notEmpty(info.getEmail())) contact.append(info.getEmail());
-            if (notEmpty(info.getPhone())) {
-                if (contact.length() > 0) contact.append("  \u2022  ");
-                contact.append(info.getPhone());
-            }
-            if (notEmpty(info.getAddress())) {
-                if (contact.length() > 0) contact.append("  \u2022  ");
-                contact.append(info.getAddress());
-            }
-            if (contact.length() > 0) {
-                Label cl = new Label(contact.toString());
-                cl.setStyle("-fx-text-fill: #555555; -fx-font-size: 12px;");
-                sheet.getChildren().add(cl);
+            String name = notEmpty(info.getName()) ? info.getName().trim() : "Your Name";
+            header.getChildren().add(label(name, "classic-name", true));
+
+            String contact = contactText(info);
+            if (!contact.isEmpty()) {
+                header.getChildren().add(label(contact, "classic-contact", true));
             }
 
             if (notEmpty(info.getSummary())) {
-                VBox.setMargin(sheet, new Insets(4, 0, 0, 0));
-                Label sl = new Label(info.getSummary());
-                sl.setWrapText(true);
-                sl.setStyle("-fx-font-style: italic; -fx-text-fill: #444444; -fx-font-size: 12px;");
-                sheet.getChildren().add(sl);
+                header.getChildren().add(label(info.getSummary().trim(), "classic-summary", true));
             }
+
+            sheet.getChildren().add(header);
         }
 
-        for (Section s : resume.getSections()) {
-            Separator sep = new Separator();
-            sep.setStyle("-fx-border-color: #aaaaaa;");
-            VBox.setMargin(sep, new Insets(4, 0, 2, 0));
-            sheet.getChildren().add(sep);
+        for (Section section : resume.getSections()) {
+            VBox block = new VBox(4);
+            block.getStyleClass().add("classic-section");
 
-            Label titleLabel = new Label(s.getTitle().toUpperCase());
-            titleLabel.setStyle(
-                "-fx-font-weight: bold;" +
-                "-fx-font-size: 10.5px;" +
-                "-fx-text-fill: #111111;" +
-                "-fx-letter-spacing: 1.5;"
-            );
-            sheet.getChildren().add(titleLabel);
+            String title = section.getTitle() == null ? "" : section.getTitle().trim().toUpperCase(Locale.ROOT);
+            block.getChildren().add(label(title, "resume-section-title", true));
 
-            boolean first = true;
-            for (String line : s.getLines()) {
-                Label ll = new Label(line);
-                ll.setWrapText(true);
-                if (first) {
-                    ll.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #222222;");
-                    first = false;
-                } else {
-                    ll.setStyle("-fx-font-size: 12px; -fx-text-fill: #333333;");
-                }
-                ll.setPadding(new Insets(0, 0, 0, 10));
-                sheet.getChildren().add(ll);
+            List<String> lines = section.getLines();
+            for (int i = 0; i < lines.size(); i++) {
+                String style = i == 0 ? "resume-line resume-line-primary" : "resume-line";
+                block.getChildren().add(label(lines.get(i), style, true));
             }
+
+            sheet.getChildren().add(block);
         }
 
         return sheet;
     }
 
-    private boolean notEmpty(String s) {
-        return s != null && !s.trim().isEmpty();
+    private Label label(String text, String style, boolean wrap) {
+        Label label = new Label(text);
+        label.getStyleClass().add(style);
+        label.setWrapText(wrap);
+        return label;
+    }
+
+    private String contactText(PersonalInfo info) {
+        List<String> parts = new ArrayList<>();
+        if (notEmpty(info.getEmail())) parts.add(info.getEmail().trim());
+        if (notEmpty(info.getPhone())) parts.add(info.getPhone().trim());
+        if (notEmpty(info.getAddress())) parts.add(info.getAddress().trim());
+        if (notEmpty(info.getLinkedin())) parts.add(info.getLinkedin().trim());
+        return String.join("  •  ", parts);
+    }
+
+    private boolean notEmpty(String value) {
+        return value != null && !value.trim().isEmpty();
     }
 }

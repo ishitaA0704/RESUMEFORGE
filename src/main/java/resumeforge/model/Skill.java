@@ -22,7 +22,16 @@ public class Skill extends Section {
     @Override
     public List<String> getLines() {
         List<String> lines = new ArrayList<>();
-        lines.add(category + ": " + items);
+        List<String> parts = new ArrayList<>();
+        if (category != null && !category.trim().isEmpty()) {
+            parts.add(category.trim());
+        }
+        if (items != null && !items.trim().isEmpty()) {
+            parts.add(items.trim());
+        }
+        if (!parts.isEmpty()) {
+            lines.add(String.join(": ", parts));
+        }
         return lines;
     }
 }
