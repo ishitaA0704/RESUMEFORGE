@@ -30,11 +30,6 @@
             <artifactId>javafx-swing</artifactId>
             <version>${javafx.version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-print</artifactId>
-            <version>${javafx.version}</version>
-        </dependency>
     </dependencies>
 
     <build>
@@ -45,6 +40,10 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>resumeforge.App</mainClass>
+                    <options>
+                        <option>--add-modules</option>
+                        <option>javafx.controls,javafx.fxml,javafx.swing,javafx.print</option>
+                    </options>
                 </configuration>
             </plugin>
         </plugins>
