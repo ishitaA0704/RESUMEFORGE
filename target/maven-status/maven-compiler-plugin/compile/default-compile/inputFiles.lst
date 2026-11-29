@@ -2,6 +2,7 @@ C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\App.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\builder\ResumeBuilder.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\controller\MainController.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\export\PdfExporter.java
+C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\export\ResumeExporter.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\Education.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\Experience.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\PersonalInfo.java
@@ -10,10 +11,8 @@ C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\Resu
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\Section.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\model\Skill.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\observer\ResumeListener.java
-C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\Step1Test.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\storage\ResumeStorage.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\template\ClassicTemplate.java
-C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\template\MinimalTemplate.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\template\ModernTemplate.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\template\ResumeTemplate.java
 C:\Users\Admin\Desktop\PROJECTS\RESUMEFORGE\src\main\java\resumeforge\view\FormPane.java

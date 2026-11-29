@@ -1,6 +1,7 @@
 resumeforge\export\PdfExporter.class
 resumeforge\model\Project.class
 resumeforge\observer\ResumeListener.class
+resumeforge\view\PreviewPane$1.class
 resumeforge\view\PreviewPane.class
 resumeforge\view\FormPane.class
 resumeforge\model\Section.class
@@ -11,10 +12,9 @@ resumeforge\model\Education.class
 resumeforge\model\Experience.class
 resumeforge\view\MainView.class
 resumeforge\controller\MainController.class
-resumeforge\Step1Test.class
-resumeforge\template\MinimalTemplate.class
-resumeforge\Step1Test$1.class
+resumeforge\export\ResumeExporter.class
 resumeforge\template\ResumeTemplate.class
+resumeforge\view\FormPane$1.class
 resumeforge\model\PersonalInfo.class
 resumeforge\model\Resume.class
 resumeforge\builder\ResumeBuilder.class
