@@ -17,7 +17,7 @@ set "MODULE_PATH=%FX_BASE%;%FX_BASE_WIN%;%FX_GRAPHICS%;%FX_GRAPHICS_WIN%;%FX_CON
 set "JAVAW=javaw.exe"
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javaw.exe" set "JAVAW=%JAVA_HOME%\bin\javaw.exe"
 
-if not exist "%PROJECT_DIR%target\classes\resumeforge\App.class" goto missing
+if not exist "%PROJECT_DIR%target\resumeforge-1.0-SNAPSHOT.jar" goto missing
 if not exist "%FX_BASE%" goto missing
 if not exist "%FX_BASE_WIN%" goto missing
 if not exist "%FX_GRAPHICS%" goto missing
@@ -27,7 +27,7 @@ if not exist "%FX_CONTROLS_WIN%" goto missing
 if not exist "%FX_SWING%" goto missing
 if not exist "%FX_SWING_WIN%" goto missing
 
-start "ResumeForge" /D "%PROJECT_DIR%" "%JAVAW%" --module-path "%MODULE_PATH%" --add-modules javafx.controls,javafx.swing -classpath "%PROJECT_DIR%target\classes" resumeforge.App
+start "ResumeForge" /D "%PROJECT_DIR%" "%JAVAW%" --module-path "%MODULE_PATH%" --add-modules javafx.controls,javafx.swing -classpath "%PROJECT_DIR%target\resumeforge-1.0-SNAPSHOT.jar" resumeforge.App
 exit /b 0
 
 :missing
